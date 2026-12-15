@@ -89,84 +89,18 @@ def image_analysis_node(state: EssayReviewState) -> EssayReviewState:
         }
 
 
-CHROMA_KB_DIR = "data/processed/chroma_kb"
-EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
-_retriever_cache = None
-
-
-#节点2： 从Chroma检索与题目、考试类型匹配的评分细则，作为 LLM 反馈依据。
+# 节点2：多路召回。重模型保持懒加载；向量库缺失仍可检索真实 Markdown。
 def retrieval_agent_node(state: EssayReviewState) -> EssayReviewState:
-    """检索题型细则；专属细则无命中时才回退到全库。"""
-    global _retriever_cache
-    from pathlib import Path
+    from src.rag.rewrite import review_query
+    from src.rag.service import retrieve
 
-    if not Path(CHROMA_KB_DIR).exists():
-        # src/rag/build_kb.py
-        import warnings
-
-        warnings.warn(
-            f"{CHROMA_KB_DIR} 不存在，retrieval_agent_node降级为占位结果。"
-            f"先在data/kb/下补充评分细则/语法卡片素材，再跑 `python -m src.rag.build_kb` 构建知识库。"
-        )
-        return {
-            **state,
-            "retrieved_context": [
-                "[占位] 知识库尚未构建，运行 `python -m src.rag.build_kb` 后这里会是"
-                "真实检索到的评分细则/语法规则/范文片段。"
-            ],
-        }
-
-    if _retriever_cache is None:
-        from langchain_community.embeddings import HuggingFaceEmbeddings
-        from langchain_community.vectorstores import Chroma
-
-        try:
-            # 向量库在部署前已构建，运行时只应读取已缓存的 embedding 模型。
-            # 不允许在 Streamlit 请求线程中访问 Hugging Face：该连接一旦被框架
-            # 生命周期关闭，就会出现 "client has been closed"，并让整条批改链路失败。
-            embeddings = HuggingFaceEmbeddings(
-                model_name=EMBEDDING_MODEL,
-                model_kwargs={"local_files_only": True},
-            )
-            _retriever_cache = Chroma(
-                persist_directory=CHROMA_KB_DIR,
-                embedding_function=embeddings,
-            )
-        except (OSError, RuntimeError, ValueError) as exc:
-            import warnings
-
-            warnings.warn(
-                f"无法从本地缓存加载 RAG 向量模型，检索节点降级：{exc}",
-                RuntimeWarning,
-            )
-            return {
-                **state,
-                "retrieved_context": [
-                    "[降级] RAG 向量模型当前不可用；本次反馈未引用题型知识库。"
-                ],
-            }
-
-    query = (
-        f"{state.get('exam_type', '')} scoring rubric. "
-        f"Topic: {state.get('essay_topic', '')[:200]} "
-        f"Essay: {state.get('essay_text', '')[:300]}"
-    )
-
-    # 有exam_type时优先在该考试类型专属的评分细则文件里检索（按source元数据过滤）
-    # ASAP-AES原始rubric
-    docs = []
-    exam_type = state.get("exam_type")
-    if exam_type:
-        from src.exam_types import rubric_file_for_exam_type
-
-        rubric_file = rubric_file_for_exam_type(exam_type)
-        if rubric_file:
-            docs = _retriever_cache.similarity_search(query, k=3, filter={"source": rubric_file})
-
-    if not docs:
-        docs = _retriever_cache.similarity_search(query, k=3)
-
-    return {**state, "retrieved_context": [d.page_content for d in docs]}
+    hits = retrieve(review_query(state), state.get("exam_type"))
+    context = [hit.chunk.render() for hit in hits]
+    if not context:
+        context = ["[未命中] 本地知识库没有相关证据；本次反馈不引用知识库。"]
+    return {**state, "retrieved_context": context,
+            "retrieved_sources": [{"chunk_id": h.chunk.id, "source": h.chunk.source,
+                                   "routes": list(h.routes), "score": h.score} for h in hits]}
 
 
 import re
@@ -813,51 +747,8 @@ def short_circuit_reject_node(state: EssayReviewState) -> EssayReviewState:
     return state
 
 
-KB_QA_PROMPT = """你是一名英语写作知识库助手，面向中国的英语学习者（通用英语写作/
-托福/雅思写作场景）。请只根据下面检索到的知识库片段回答用户的问题，不要编造
-片段里没有的内容；如果片段里没有能回答这个问题的信息，直接说"知识库里没有找到
-相关内容"，不要凭空编造。
-
-检索到的知识库片段：
-{retrieved_context}
-
-用户问题：{question}
-
-用中文回答，具体、可操作，如果引用了片段里的规则/评分标准，可以直接引用原文。"""
-
-GENERAL_WRITING_QA_PROMPT = """你是一名英语写作辅导老师。知识库没有足够信息回答下面的
-问题，请使用你的通用英语写作知识给出简明、准确、可操作的中文回答。不要假装这来自
-知识库；如果问题与英语写作无关，明确说明你只能协助英语写作学习。
-
-用户问题：{question}
-"""
-
-_KB_MISS_MARKERS = ("知识库里没有找到", "没有找到相关内容", "未找到相关内容")
-
-
 def answer_kb_question(question: str, exam_type: str | None = None) -> str:
-    """独立的知识库问答入口，供`pages/2_工作台.py`“写作知识库问答”页调用。
+    """FastAPI 知识库问答：原问题/改写多路召回 → RRF → tree_summarize。"""
+    from src.rag.service import answer_question
 
-    不复用`retrieval_agent_node`/`feedback_agent_node`（那两个是LangGraph
-    节点，输入输出格式是`EssayReviewState`，为一次完整的"提交批改"服务），
-    这里是更轻量的"问题进、答案出"的直接调用，检索逻辑复用同一个Chroma库
-    和exam_type过滤规则，但不需要走完整的Graph。
-    """
-    from src.agents.llm import get_chat_model_with_fallback
-
-    fake_state: EssayReviewState = {"essay_text": question, "essay_topic": question}
-    if exam_type:
-        fake_state["exam_type"] = exam_type
-    retrieved = retrieval_agent_node(fake_state)["retrieved_context"]
-
-    llm = get_chat_model_with_fallback()
-    prompt = KB_QA_PROMPT.format(
-        retrieved_context="\n\n".join(retrieved),
-        question=question,
-    )
-    response = llm.invoke(prompt)
-    answer = response.content
-    if any(marker in answer for marker in _KB_MISS_MARKERS):
-        fallback = llm.invoke(GENERAL_WRITING_QA_PROMPT.format(question=question))
-        answer = "以下为通用英语写作建议（非知识库原文）：\n\n" + fallback.content
-    return answer
+    return answer_question(question, exam_type)

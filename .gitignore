@@ -40,3 +40,7 @@ frontend/test-results/
 # Local-only runtime and persistent PostgreSQL cluster
 .runtime/
 data/postgres/
+
+# macOS metadata generated on external volumes
+.DS_Store
+._*

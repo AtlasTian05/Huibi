@@ -46,13 +46,18 @@ cd frontend && npm run dev
 
 ## 可选 RAG
 
-不构建向量库也可运行批改，公开评分量表仍直接注入 prompt；知识库缺失会明确标注，不能宣称完成检索。
+不构建向量库也可运行批改，公开评分量表仍直接注入 prompt。RAG 现为 BM25 + 向量多路召回/RRF；未构建向量库时明确警告并只检索本地 Markdown，不能宣称完成真实向量检索。问答支持原问题保留的改写和 tree_summarize。机制、指标定义及真实/离线评测见 `04-RAG.md`；330题合成回归集、协议冻结及90%目标验收见 `05-RAG-Benchmark.md`；雅思元信息修复及148题托福补测见 `06-RAG-Metadata-TOEFL.md`；当前91块语料、拼写工具修复与80题新封存测试见 `07-RAG-Spelling-Holdout.md`。
 
 ```bash
 pip install -r requirements-rag.txt
 # 首次需预下载 BAAI/bge-small-en-v1.5 到 Hugging Face 本地缓存；构建和运行均只读缓存
 hf download BAAI/bge-small-en-v1.5
 python -m src.rag.build_kb
+# 重复构建为 upsert，不累加副本；之后重启 API 刷新缓存
+python -m scripts.eval_rag --mode offline --output reports/rag-offline.json
+python -m scripts.eval_rag --mode local --output reports/rag-local.json
+# 仅显式允许付费 DeepSeek 验证时运行：
+# python -m scripts.eval_rag --mode live --run-live --output reports/rag-live.json
 ```
 
 ## 测试

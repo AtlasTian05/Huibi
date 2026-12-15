@@ -1,0 +1,44 @@
+{
+  "fingerprint": {
+    "src/rag/corpus.py": "d74c31c0876a34f42b2ef24fe46e4472573a62895d9eaba0fd3b425418dd7606",
+    "src/rag/retrieval.py": "c65f8f7de49ef710a8ab54ad0d79fb07e80f2e2c9c2e58b15594ff8b022a2891",
+    "src/rag/ranking.py": "184da39b1d846293d4b7f74b0851eda9e60dbb1ffc96321b849338ed2591197b",
+    "src/rag/rewrite.py": "03c19bf5dcb9c83f68afa5a76c81591118f8a2c32c1461ca01779c3268932d63",
+    "src/rag/evaluation.py": "75c614386e8b502eb40833fbc6fe1e2429cade95db6d764de556e2957d3f5f4b",
+    "scripts/benchmark_rag.py": "c1933621645ea2af7e4be5cdd7f600c403b3c173b697b4cb3ed5b9cb99d961de",
+    "scripts/build_rag_benchmark.py": "3b8fe6ee1e9f34c18425d7de09499b05052cf3a0a5955bbdc52def7a4df699e9",
+    "data/eval/rag_benchmark.jsonl": "17ca5e4a99498a00f4960c7f8a8d87de9214948c3c2bb87c867fda47887aa357",
+    "data/eval/rag_cases.jsonl": "4f187843762859c739a0fda25c858019db68cf5615763c496fe4e0c9bd4c0510",
+    "data/kb/exam_rubrics/general.md": "be6bc8e1d61e8fcaead33681accd9197f7003b67f5c289e5a73af2e0c5ef7c02",
+    "data/kb/exam_rubrics/ielts.md": "885b4a824117f69398ad006f84a68fd1787a599d26e40df0147dfcef55d2e2f1",
+    "data/kb/exam_rubrics/toefl.md": "3a70aefe393dfe4a54b15f6f8e16ad47321c80fea2ebe6e7df10ee5871293b0f"
+  },
+  "methods": {
+    "dense_v1": {
+      "mode": "dense",
+      "expand": false,
+      "optimized": false,
+      "candidate_k": 12
+    },
+    "bm25_expanded_v1": {
+      "mode": "bm25",
+      "expand": true,
+      "optimized": false,
+      "candidate_k": 12
+    },
+    "hybrid_expanded_v1": {
+      "mode": "hybrid",
+      "expand": true,
+      "optimized": false,
+      "candidate_k": 12
+    },
+    "structured_v2": {
+      "mode": "hybrid",
+      "expand": true,
+      "optimized": true,
+      "candidate_k": 24
+    }
+  },
+  "k": 6,
+  "target_recall": 0.9
+}

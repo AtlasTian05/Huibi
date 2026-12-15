@@ -8,7 +8,7 @@
 - 公开量表模拟评分，内容、结构、词汇、语法反馈；质量复核最多重写一次。
 - Task 1 上传 PNG / JPEG / WebP 题图；模型识图失败时停止后续评分，避免无依据评阅。
 - 修改清单、针对性练习、AI 参考范文；历史反馈、同题型得分趋势、记录与题图删除。
-- 注册登录、服务端持久会话、写作知识库问答。
+- 注册登录、服务端持久会话、写作知识库问答（BM25 + 向量多路召回、问题改写、tree_summarize）。
 
 > AI 模拟评阅不代表官方考试成绩；参考范文由 AI 生成。作文和题图会发送至配置的 DeepSeek API，请勿提交敏感信息。
 
@@ -41,6 +41,19 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 
 本机已配置私有 PostgreSQL，可直接运行 `./scripts/start_app.sh`（数据库和模型 key 均只保存在本机）。前后端开发、可选知识库构建及测试说明见 [运行文档](Docs/03-RUNNING.md)。
 
+## RAG 评测
+
+机制、标签格式及指标定义见 [RAG 文档](Docs/04-RAG.md)。无模型/密钥可运行：
+
+```bash
+python -m scripts.eval_rag --mode offline --output reports/rag-offline.json
+# 安装可选依赖并构建向量库后：
+python -m scripts.eval_rag --mode local --output reports/rag-local.json
+# 显式允许付费 DeepSeek 改写/生成时，配置 .env 后使用 --mode live --run-live
+```
+
+区分检索 Recall/F1 与答案 Token-F1；未运行真实生成时答案F1为 `null`，不以模拟输出冒充。原14题保留为冒烟验证；另有330条合成回归问题和按知识组隔离的留出评测，机制与结果见 [扩大样本评测](Docs/05-RAG-Benchmark.md)。这些数据不是独立人工标注的生产基准。后续雅思元信息修复、148题托福补测及首次测试/暴露后回归的区别见 [元信息与托福补测](Docs/06-RAG-Metadata-TOEFL.md)。最新拼写工具修复、80题新封存测试及失败边界见 [拼写与新测试](Docs/07-RAG-Spelling-Holdout.md)。
+
 ## 测试
 
 ```bash
@@ -63,7 +76,7 @@ app.py                    FastAPI 入口
 src/api/                  HTTP 接口、会话、请求校验
 src/agents/               LangGraph 节点与 DeepSeek Flash 封装
 src/storage/              PostgreSQL 及本地题图存储
-src/rag/                  可选向量知识库
+src/rag/                  分块、混合召回、改写、树形汇总与评测指标
 frontend/src/             Vue 3 + TypeScript 页面与组件
 frontend/public/images/   教育主题摄影及 CREDITS.txt
 frontend/tests/           Vitest 组件与 API 客户端测试

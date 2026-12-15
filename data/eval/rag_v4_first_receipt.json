@@ -1,0 +1,214 @@
+{
+  "measured_at": "2026-12-14T05:54:01.326510+00:00",
+  "report": "reports/rag-v4-first.json",
+  "report_sha256": "16bf681bd05d266bba3544a9580fad9f3e324a1ca246ef197b8fd0df6370cded",
+  "summary": {
+    "new_evidence": {
+      "count": 48,
+      "knowledge_groups": 4,
+      "precision": 0.16666666666666666,
+      "recall": 1.0,
+      "f1": 0.2857142857142857,
+      "hit_rate": 1,
+      "recall_cluster_bootstrap_95": [
+        1.0,
+        1.0
+      ],
+      "bootstrap_warning": "degenerate interval; not population certainty",
+      "complete_group_success_rate": 1.0,
+      "complete_group_success_wilson_95": [
+        0.5101091635454027,
+        1
+      ],
+      "fact_groups": 8,
+      "source_documents": 2,
+      "by_fact": {
+        "new-fact-0": {
+          "count": 6,
+          "knowledge_groups": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857,
+          "hit_rate": 1,
+          "recall_cluster_bootstrap_95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_warning": "degenerate interval; not population certainty",
+          "complete_group_success_rate": 1.0,
+          "complete_group_success_wilson_95": [
+            0.20654931437723745,
+            1
+          ]
+        },
+        "new-fact-1": {
+          "count": 6,
+          "knowledge_groups": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857,
+          "hit_rate": 1,
+          "recall_cluster_bootstrap_95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_warning": "degenerate interval; not population certainty",
+          "complete_group_success_rate": 1.0,
+          "complete_group_success_wilson_95": [
+            0.20654931437723745,
+            1
+          ]
+        },
+        "new-fact-2": {
+          "count": 6,
+          "knowledge_groups": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857,
+          "hit_rate": 1,
+          "recall_cluster_bootstrap_95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_warning": "degenerate interval; not population certainty",
+          "complete_group_success_rate": 1.0,
+          "complete_group_success_wilson_95": [
+            0.20654931437723745,
+            1
+          ]
+        },
+        "new-fact-3": {
+          "count": 6,
+          "knowledge_groups": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857,
+          "hit_rate": 1,
+          "recall_cluster_bootstrap_95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_warning": "degenerate interval; not population certainty",
+          "complete_group_success_rate": 1.0,
+          "complete_group_success_wilson_95": [
+            0.20654931437723745,
+            1
+          ]
+        },
+        "new-fact-4": {
+          "count": 6,
+          "knowledge_groups": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857,
+          "hit_rate": 1,
+          "recall_cluster_bootstrap_95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_warning": "degenerate interval; not population certainty",
+          "complete_group_success_rate": 1.0,
+          "complete_group_success_wilson_95": [
+            0.20654931437723745,
+            1
+          ]
+        },
+        "new-fact-5": {
+          "count": 6,
+          "knowledge_groups": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857,
+          "hit_rate": 1,
+          "recall_cluster_bootstrap_95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_warning": "degenerate interval; not population certainty",
+          "complete_group_success_rate": 1.0,
+          "complete_group_success_wilson_95": [
+            0.20654931437723745,
+            1
+          ]
+        },
+        "new-fact-6": {
+          "count": 6,
+          "knowledge_groups": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857,
+          "hit_rate": 1,
+          "recall_cluster_bootstrap_95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_warning": "degenerate interval; not population certainty",
+          "complete_group_success_rate": 1.0,
+          "complete_group_success_wilson_95": [
+            0.20654931437723745,
+            1
+          ]
+        },
+        "new-fact-7": {
+          "count": 6,
+          "knowledge_groups": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857,
+          "hit_rate": 1,
+          "recall_cluster_bootstrap_95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_warning": "degenerate interval; not population certainty",
+          "complete_group_success_rate": 1.0,
+          "complete_group_success_wilson_95": [
+            0.20654931437723745,
+            1
+          ]
+        }
+      }
+    },
+    "new_query_old_evidence": {
+      "count": 32,
+      "knowledge_groups": 1,
+      "precision": 0.19791666666666666,
+      "recall": 0.9375,
+      "f1": 0.3214285714285714,
+      "hit_rate": 0.9375,
+      "recall_cluster_bootstrap_95": [
+        0.9375,
+        0.9375
+      ],
+      "bootstrap_warning": "degenerate interval; not population certainty",
+      "complete_group_success_rate": 0.0,
+      "complete_group_success_wilson_95": [
+        0,
+        0.7934506856227626
+      ],
+      "fact_groups": 1,
+      "source_documents": 1,
+      "by_fact": {
+        "exposed-writing-tools": {
+          "count": 32,
+          "knowledge_groups": 1,
+          "precision": 0.19791666666666666,
+          "recall": 0.9375,
+          "f1": 0.3214285714285714,
+          "hit_rate": 0.9375,
+          "recall_cluster_bootstrap_95": [
+            0.9375,
+            0.9375
+          ],
+          "bootstrap_warning": "degenerate interval; not population certainty",
+          "complete_group_success_rate": 0.0,
+          "complete_group_success_wilson_95": [
+            0,
+            0.7934506856227626
+          ]
+        }
+      }
+    }
+  },
+  "seal_sha256": "015678448f3807d4b0acd01fa0c4754f39159a51c4607eb600cf872030942f4d"
+}

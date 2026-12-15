@@ -26,6 +26,7 @@ class EssayReviewState(TypedDict, total=False):
     reject_reason: Optional[str]
 
     retrieved_context: list[str]
+    retrieved_sources: list[dict]
 
     grammar_errors: list[dict]
 

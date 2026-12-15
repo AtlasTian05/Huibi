@@ -39,7 +39,14 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - name: Lint v2 Python
-        run: ruff check src/api src/agents/llm.py tests/test_api.py tests/test_multimodal.py tests/test_postgres.py
+        run: ruff check src/api src/agents/llm.py src/rag scripts/eval_rag.py scripts/benchmark_rag.py scripts/build_rag_benchmark.py scripts/eval_rag_v3.py scripts/eval_rag_v3_regression.py scripts/build_toefl_v3.py scripts/eval_rag_v4.py scripts/build_rag_v4.py tests/test_rag_v4.py tests/test_rag_v4_protocol.py tests/test_rag.py tests/test_rag_benchmark.py tests/test_rag_v3.py tests/test_api.py tests/test_multimodal.py tests/test_postgres.py
+      - name: Offline RAG evaluation (no model, network or key)
+        run: |
+          python -m scripts.eval_rag --mode offline --output reports/rag-offline.json
+          python -m scripts.build_rag_benchmark --check
+          python -m scripts.eval_rag_v3_regression --check-archive
+          python -m scripts.build_rag_v4 --check
+          python -m scripts.eval_rag_v4 --check
       - name: Unit and real PostgreSQL integration tests (no model key)
         run: pytest -v
 
